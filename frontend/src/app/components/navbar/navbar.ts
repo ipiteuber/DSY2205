@@ -29,6 +29,6 @@ export class Navbar {
   cerrarSesion(): void {
     this.cerrarMenu();
     this.auth.logout();
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 }

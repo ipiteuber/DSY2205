@@ -10,6 +10,10 @@
               <p class="text-body-secondary mb-0">Crea tu cuenta para publicar temas y comentar</p>
             </div>
 
+            @if (error(); as mensaje) {
+              <div class="alert alert-danger" role="alert">{{ mensaje }}</div>
+            }
+
             <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
               <div class="row g-3">
                 <div class="col-12 col-md-6">

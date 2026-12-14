@@ -6,7 +6,7 @@ export const PATRON_NOMBRE_COMPLETO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]+$
 // Un poco mas estricto que Validators.email, exige dominio con punto
 export const PATRON_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-// Revisa en el repositorio en memoria que el nombre de usuario no exista
+// Revisa en la lista que entrega ms-usuarios que el nombre de usuario no exista (el backend igual responde 409)
 export function nombreUsuarioDisponible(usuarios: UsuarioService, excluirId?: () => number | undefined): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const valor = (control.value ?? '') as string;

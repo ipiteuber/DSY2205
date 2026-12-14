@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ErrorCampo } from '../../../components/error-campo/error-campo';
 import { ModalModeracion } from '../../../components/modal-moderacion/modal-moderacion';
 import { RolBadge } from '../../../components/rol-badge/rol-badge';
@@ -9,6 +10,7 @@ import { Comentario } from '../../../models/comentario.model';
 import { AccionModeracion, TipoContenido } from '../../../models/moderacion.model';
 import { AuthService } from '../../../services/auth.service';
 import { ForoService } from '../../../services/foro.service';
+import { mensajeError } from '../../../services/mensaje-error';
 import { UsuarioService } from '../../../services/usuario.service';
 import { noSoloEspaciosValidator } from '../../../validators/texto.validators';
 
@@ -19,7 +21,7 @@ interface AccionPendiente {
   descripcion: string;
 }
 
-// Detalle de un tema con sus comentarios, cada vez que se abre suma una visita
+// Detalle de un tema con sus comentarios, cada vez que se abre ms-foro suma una visita
 @Component({
   selector: 'app-tema-detalle',
   imports: [RouterLink, DatePipe, ReactiveFormsModule, ErrorCampo, ModalModeracion, RolBadge],
@@ -36,6 +38,8 @@ export class TemaDetalle {
   readonly id = input.required<string>();
 
   protected readonly mensaje = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly cargado = signal(false);
   protected readonly pendiente = signal<AccionPendiente | null>(null);
 
   readonly tema = computed(() => this.foro.tema(Number(this.id())));
@@ -60,12 +64,23 @@ export class TemaDetalle {
   constructor() {
     effect(() => {
       const idTema = Number(this.id());
-      untracked(() => {
-        const tema = this.foro.tema(idTema);
-        if (tema && (tema.estado === 'ACTIVO' || this.auth.puedeModerar())) {
-          this.foro.registrarVisita(idTema);
+      untracked(() => this.cargar(idTema));
+    });
+  }
+
+  private cargar(idTema: number): void {
+    forkJoin([this.foro.cargar(), this.usuarios.cargarUsuarios()]).subscribe({
+      next: () => {
+        this.cargado.set(true);
+        // ms-foro responde 403 si el tema esta baneado, por eso solo se cuenta la visita de los activos
+        if (this.tema()?.estado === 'ACTIVO') {
+          this.foro.registrarVisita(idTema).subscribe({ error: () => undefined });
         }
-      });
+      },
+      error: (error) => {
+        this.cargado.set(true);
+        this.error.set(mensajeError(error));
+      },
     });
   }
 
@@ -74,8 +89,7 @@ export class TemaDetalle {
   }
 
   rolAutor(idUsuario: number) {
-    const usuario = this.usuarios.buscarPorId(idUsuario);
-    return usuario ? this.usuarios.nombreRol(usuario.idRol) : null;
+    return this.usuarios.buscarPorId(idUsuario)?.rol ?? null;
   }
 
   esMio(comentario: Comentario): boolean {
@@ -89,15 +103,21 @@ export class TemaDetalle {
       this.form.markAllAsTouched();
       return;
     }
-    this.foro.agregarComentario(tema.idTema, usuario.idUsuario, this.form.getRawValue().contenido);
-    this.form.reset();
-    this.mensaje.set('Comentario publicado correctamente.');
+    this.foro.agregarComentario(tema.idTema, usuario.idUsuario, this.form.getRawValue().contenido).subscribe({
+      next: () => {
+        this.form.reset();
+        this.avisar('Comentario publicado correctamente.');
+      },
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 
   eliminarComentario(comentario: Comentario): void {
     if (confirm('¿Seguro que quieres eliminar tu comentario?')) {
-      this.foro.eliminarComentario(comentario.idComentario);
-      this.mensaje.set('Comentario eliminado.');
+      this.foro.eliminarComentario(comentario.idComentario).subscribe({
+        next: () => this.avisar('Comentario eliminado.'),
+        error: (error) => this.error.set(mensajeError(error)),
+      });
     }
   }
 
@@ -105,8 +125,10 @@ export class TemaDetalle {
     const tema = this.tema();
     if (!tema) return;
     if (confirm(`¿Seguro que quieres eliminar el tema "${tema.titulo}"? También se borrarán sus comentarios.`)) {
-      this.foro.eliminarTema(tema.idTema);
-      this.router.navigate(['/mis-temas'], { queryParams: { eliminado: 1 } });
+      this.foro.eliminarTema(tema.idTema).subscribe({
+        next: () => this.router.navigate(['/mis-temas'], { queryParams: { eliminado: 1 } }),
+        error: (error) => this.error.set(mensajeError(error)),
+      });
     }
   }
 
@@ -116,6 +138,11 @@ export class TemaDetalle {
 
   cerrarModeracion(resultado: string | null): void {
     this.pendiente.set(null);
-    if (resultado) this.mensaje.set(resultado);
+    if (resultado) this.avisar(resultado);
+  }
+
+  private avisar(texto: string): void {
+    this.error.set(null);
+    this.mensaje.set(texto);
   }
 }

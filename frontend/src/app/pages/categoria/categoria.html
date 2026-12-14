@@ -54,7 +54,11 @@
       }
     </div>
   </div>
-} @else {
+} @else if (error(); as texto) {
+  <div class="container py-5">
+    <div class="alert alert-danger" role="alert">{{ texto }}</div>
+  </div>
+} @else if (cargado()) {
   <div class="container py-5">
     <div class="alert alert-warning">Error: La categoría que buscas no existe. <a routerLink="/inicio">Volver al inicio</a></div>
   </div>

@@ -29,11 +29,14 @@
 </section>
 
 <div class="container py-5">
+  @if (error(); as texto) {
+    <div class="alert alert-danger" role="alert">{{ texto }}</div>
+  }
   <div class="d-flex justify-content-between align-items-end mb-3">
     <h2 class="h4 fw-bold mb-0 titulo-seccion">Categorías</h2>
   </div>
   <div class="row g-4 mb-5">
-    @for (categoria of foro.categorias; track categoria.idCategoria) {
+    @for (categoria of foro.categorias(); track categoria.idCategoria) {
       <div class="col-12 col-sm-6 col-lg-4">
         <a class="card categoria-card h-100 text-decoration-none" [routerLink]="['/categorias', categoria.idCategoria]"
           [style.--color-categoria]="categoria.color">

@@ -33,6 +33,9 @@
                 <button type="button" class="btn-close" aria-label="Cerrar" (click)="mensajeDatos.set(null)"></button>
               </div>
             }
+            @if (errorDatos(); as texto) {
+              <div class="alert alert-danger py-2" role="alert">{{ texto }}</div>
+            }
             <div class="row g-3">
               <div class="col-12 col-md-6">
                 <label for="nombreUsuario" class="form-label">Nombre de usuario</label>
@@ -67,6 +70,9 @@
                 {{ texto }}
                 <button type="button" class="btn-close" aria-label="Cerrar" (click)="mensajePassword.set(null)"></button>
               </div>
+            }
+            @if (errorPassword(); as texto) {
+              <div class="alert alert-danger py-2" role="alert">{{ texto }}</div>
             }
             <div class="row g-3">
               <div class="col-12">

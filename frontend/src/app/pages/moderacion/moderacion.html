@@ -24,6 +24,10 @@
     </div>
   }
 
+  @if (error(); as texto) {
+    <div class="alert alert-danger" role="alert">{{ texto }}</div>
+  }
+
   @if (pestana() === 'temas' || pestana() === 'comentarios') {
     <div class="row mb-3">
       <div class="col-12 col-sm-6 col-lg-3">
@@ -155,7 +159,7 @@
 
     @case ('normas') {
       <div class="row g-3">
-        @for (n of moderacion.normas; track n.idNorma) {
+        @for (n of moderacion.normas(); track n.idNorma) {
           <div class="col-12 col-md-6">
             <div class="card h-100 norma-card">
               <div class="card-body">
