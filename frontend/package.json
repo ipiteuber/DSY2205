@@ -5,7 +5,10 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "test:cobertura": "ng test --no-watch --code-coverage --browsers=ChromeHeadless",
+    "sonar": "sonar-scanner"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -24,6 +27,15 @@
     "@angular/build": "^22.2.8",
     "@angular/cli": "^22.2.8",
     "@angular/compiler-cli": "^22.2.0",
+    "@sonar/scan": "^4.4.0",
+    "@types/jasmine": "~5.1.0",
+    "istanbul-lib-instrument": "^6.0.3",
+    "jasmine-core": "~5.6.0",
+    "karma": "~6.4.4",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.1",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2"
   }
