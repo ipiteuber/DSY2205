@@ -18,6 +18,13 @@
     </div>
   }
 
+  @if (error(); as texto) {
+    <div class="alert alert-danger alert-dismissible" role="alert">
+      {{ texto }}
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="error.set(null)"></button>
+    </div>
+  }
+
   <div class="row g-2 mb-3">
     <div class="col-12 col-md-8">
       <label for="buscarUsuario" class="visually-hidden">Buscar usuario</label>
@@ -28,7 +35,7 @@
       <label for="filtroRol" class="visually-hidden">Filtrar por rol</label>
       <select id="filtroRol" class="form-select" (change)="filtrarRol($any($event.target).value)">
         <option value="">Todos los roles</option>
-        @for (r of usuarioService.roles; track r.idRol) {
+        @for (r of usuarioService.roles(); track r.idRol) {
           <option [value]="r.idRol">{{ etiquetas[r.nombre] }}</option>
         }
       </select>
@@ -61,7 +68,7 @@
               <td>
                 <select class="form-select form-select-sm selector-rol" [attr.aria-label]="'Rol de ' + u.nombreUsuario"
                   [disabled]="esYo(u)" (change)="cambiarRol(u, $any($event.target).value)">
-                  @for (r of usuarioService.roles; track r.idRol) {
+                  @for (r of usuarioService.roles(); track r.idRol) {
                     <option [value]="r.idRol" [selected]="r.idRol === u.idRol">{{ etiquetas[r.nombre] }}</option>
                   }
                 </select>
@@ -100,7 +107,7 @@
             <label class="form-label small mb-1" [attr.for]="'rol-' + u.idUsuario">Rol</label>
             <select class="form-select form-select-sm mb-3" [id]="'rol-' + u.idUsuario" [disabled]="esYo(u)"
               (change)="cambiarRol(u, $any($event.target).value)">
-              @for (r of usuarioService.roles; track r.idRol) {
+              @for (r of usuarioService.roles(); track r.idRol) {
                 <option [value]="r.idRol" [selected]="r.idRol === u.idRol">{{ etiquetas[r.nombre] }}</option>
               }
             </select>

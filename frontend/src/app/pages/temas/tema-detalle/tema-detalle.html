@@ -1,4 +1,11 @@
 <div class="container py-4 py-lg-5">
+  @if (error(); as texto) {
+    <div class="alert alert-danger alert-dismissible" role="alert">
+      {{ texto }}
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="error.set(null)"></button>
+    </div>
+  }
+
   @if (tema(); as t) {
     @if (visible()) {
       <nav aria-label="breadcrumb">
@@ -139,7 +146,7 @@
         <a class="btn btn-primary" routerLink="/inicio">Volver al inicio</a>
       </div>
     }
-  } @else {
+  } @else if (cargado()) {
     <div class="vacio text-center p-5">
       <h1 class="h4">Tema no encontrado</h1>
       <p class="text-body-secondary">Puede que haya sido eliminado por su autor.</p>

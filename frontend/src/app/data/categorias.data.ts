@@ -1,11 +1,17 @@
-import { Categoria } from '../models/categoria.model';
+// Imagen y color de cada categoria. Son solo para la vista: Los datos de la categoria vienen de ms-foro
+export interface EstiloCategoria {
+  imagen: string;
+  color: string;
+}
 
-// Categorias iniciales (tabla CATEGORIAS)
-export const CATEGORIAS: Categoria[] = [
-  { idCategoria: 1, nombre: 'Tecnología', descripcion: 'Programación, hardware y novedades tecnológicas', imagen: 'img/categorias/tecnologia.svg', color: '#3B5BDB' },
-  { idCategoria: 2, nombre: 'Videojuegos', descripcion: 'Juegos de PC, consolas y móviles', imagen: 'img/categorias/videojuegos.svg', color: '#7048E8' },
-  { idCategoria: 3, nombre: 'Música', descripcion: 'Bandas, discos, conciertos e instrumentos', imagen: 'img/categorias/musica.svg', color: '#D6336C' },
-  { idCategoria: 4, nombre: 'Cine y series', descripcion: 'Estrenos, recomendaciones y críticas', imagen: 'img/categorias/cine.svg', color: '#E8590C' },
-  { idCategoria: 5, nombre: 'Deportes', descripcion: 'Fútbol, running y vida activa', imagen: 'img/categorias/deportes.svg', color: '#2B8A3E' },
-  { idCategoria: 6, nombre: 'Cocina', descripcion: 'Recetas y datos para cocinar en casa', imagen: 'img/categorias/cocina.svg', color: '#C2850C' },
-];
+export const ESTILOS_CATEGORIA: Record<number, EstiloCategoria> = {
+  1: { imagen: 'img/categorias/tecnologia.svg', color: '#3B5BDB' },
+  2: { imagen: 'img/categorias/videojuegos.svg', color: '#7048E8' },
+  3: { imagen: 'img/categorias/musica.svg', color: '#D6336C' },
+  4: { imagen: 'img/categorias/cine.svg', color: '#E8590C' },
+  5: { imagen: 'img/categorias/deportes.svg', color: '#2B8A3E' },
+  6: { imagen: 'img/categorias/cocina.svg', color: '#C2850C' },
+};
+
+// Para categorias nuevas creadas desde la API
+export const ESTILO_POR_DEFECTO: EstiloCategoria = { imagen: 'logo.svg', color: '#1B2366' };

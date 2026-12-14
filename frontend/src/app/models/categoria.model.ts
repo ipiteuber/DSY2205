@@ -6,3 +6,10 @@ export interface Categoria {
   imagen: string;
   color: string;
 }
+
+// Categoria tal como la devuelve ms-foro
+export interface CategoriaApi {
+  id: number;
+  nombre: string;
+  descripcion: string;
+}

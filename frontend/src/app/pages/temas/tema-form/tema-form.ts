@@ -1,9 +1,11 @@
-import { Component, OnInit, computed, inject, input } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ErrorCampo } from '../../../components/error-campo/error-campo';
+import { Tema } from '../../../models/tema.model';
 import { AuthService } from '../../../services/auth.service';
 import { ForoService } from '../../../services/foro.service';
+import { mensajeError } from '../../../services/mensaje-error';
 import { noSoloEspaciosValidator } from '../../../validators/texto.validators';
 
 // Formulario para publicar un tema nuevo o editar uno propio
@@ -23,6 +25,8 @@ export class TemaForm implements OnInit {
   readonly categoria = input<string>();
 
   readonly esEdicion = computed(() => !!this.id());
+  protected readonly error = signal<string | null>(null);
+  protected readonly guardando = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     idCategoria: ['', Validators.required],
@@ -31,15 +35,10 @@ export class TemaForm implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = this.id();
-    if (id) {
-      const tema = this.foro.tema(Number(id));
-      if (tema) {
-        this.form.setValue({ idCategoria: String(tema.idCategoria), titulo: tema.titulo, contenido: tema.contenido });
-      }
-    } else if (this.categoria() && this.foro.categoria(Number(this.categoria()))) {
-      this.form.controls.idCategoria.setValue(this.categoria()!);
-    }
+    this.foro.cargar().subscribe({
+      next: () => this.completarFormulario(),
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 
   guardar(): void {
@@ -51,17 +50,33 @@ export class TemaForm implements OnInit {
     const { idCategoria, titulo, contenido } = this.form.getRawValue();
     const datos = { idCategoria: Number(idCategoria), titulo, contenido };
     const id = this.id();
-    if (id) {
-      this.foro.actualizarTema(Number(id), datos);
-      this.router.navigate(['/temas', id]);
-    } else {
-      const nuevo = this.foro.crearTema(datos, usuario.idUsuario);
-      this.router.navigate(['/temas', nuevo.idTema]);
-    }
+    const peticion = id
+      ? this.foro.actualizarTema(Number(id), datos, usuario.idUsuario)
+      : this.foro.crearTema(datos, usuario.idUsuario);
+    this.guardando.set(true);
+    peticion.subscribe({
+      next: (tema: Tema) => this.router.navigate(['/temas', tema.idTema]),
+      error: (error) => {
+        this.guardando.set(false);
+        this.error.set(mensajeError(error));
+      },
+    });
   }
 
   cancelar(): void {
     const id = this.id();
-    this.router.navigate(id ? ['/temas', id] : ['/inicio']);
+    void this.router.navigate(id ? ['/temas', id] : ['/inicio']);
+  }
+
+  private completarFormulario(): void {
+    const id = this.id();
+    if (id) {
+      const tema = this.foro.tema(Number(id));
+      if (tema) {
+        this.form.setValue({ idCategoria: String(tema.idCategoria), titulo: tema.titulo, contenido: tema.contenido });
+      }
+    } else if (this.categoria() && this.foro.categoria(Number(this.categoria()))) {
+      this.form.controls.idCategoria.setValue(this.categoria()!);
+    }
   }
 }

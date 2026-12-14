@@ -14,6 +14,10 @@
     </div>
   }
 
+  @if (error(); as texto) {
+    <div class="alert alert-danger" role="alert">{{ texto }}</div>
+  }
+
   @if (temas().length > 0) {
     <!-- En pantallas grandes se ve como tabla y en celular como tarjetas -->
     <div class="card d-none d-md-block">

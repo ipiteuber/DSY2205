@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ErrorCampo } from '../../../components/error-campo/error-campo';
 import { PasswordChecklist } from '../../../components/password-checklist/password-checklist';
 import { AuthService } from '../../../services/auth.service';
+import { mensajeError } from '../../../services/mensaje-error';
 import {
   PASSWORD_MAX,
   passwordSeguraValidator,
@@ -11,7 +12,7 @@ import {
 } from '../../../validators/password.validators';
 import { PATRON_EMAIL } from '../../../validators/usuario.validators';
 
-// Recuperar contrasena simulado: Se pide el correo, se muestra el codigo y se define una nueva
+// Recuperar contrasena: El correo y el codigo son simulados, la contrasena nueva se guarda con ms-usuarios
 @Component({
   selector: 'app-recuperar-password',
   imports: [ReactiveFormsModule, RouterLink, ErrorCampo, PasswordChecklist],
@@ -51,16 +52,16 @@ export class RecuperarPassword {
       return;
     }
     const email = this.formCorreo.getRawValue().email;
-    const resultado = this.auth.solicitarCodigo(email);
-    if (!resultado.ok || !resultado.codigo) {
-      this.error.set(resultado.mensaje);
-      return;
-    }
-    this.error.set(null);
-    this.correo.set(email);
-    this.codigoEnviado.set(resultado.codigo);
-    this.formPassword.reset();
-    this.paso.set(2);
+    this.auth.solicitarCodigo(email).subscribe({
+      next: (codigo) => {
+        this.error.set(null);
+        this.correo.set(email);
+        this.codigoEnviado.set(codigo);
+        this.formPassword.reset();
+        this.paso.set(2);
+      },
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 
   cambiarPassword(): void {
@@ -69,12 +70,10 @@ export class RecuperarPassword {
       return;
     }
     const { codigo, password } = this.formPassword.getRawValue();
-    const resultado = this.auth.restablecerPassword(this.correo(), codigo, password);
-    if (!resultado.ok) {
-      this.error.set(resultado.mensaje);
-      return;
-    }
-    this.router.navigate(['/login'], { queryParams: { recuperado: 1 } });
+    this.auth.restablecerPassword(this.correo(), codigo, password).subscribe({
+      next: () => this.router.navigate(['/login'], { queryParams: { recuperado: 1 } }),
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 
   volverAlCorreo(): void {

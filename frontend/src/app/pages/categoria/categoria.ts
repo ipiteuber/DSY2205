@@ -1,9 +1,12 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { TemaCard } from '../../components/tema-card/tema-card';
 import { Tema } from '../../models/tema.model';
 import { AuthService } from '../../services/auth.service';
 import { ForoService } from '../../services/foro.service';
+import { mensajeError } from '../../services/mensaje-error';
+import { UsuarioService } from '../../services/usuario.service';
 
 type Orden = 'recientes' | 'visitas' | 'comentarios';
 
@@ -14,13 +17,16 @@ type Orden = 'recientes' | 'visitas' | 'comentarios';
   templateUrl: './categoria.html',
   styleUrl: './categoria.css',
 })
-export class CategoriaPage {
+export class CategoriaPage implements OnInit {
   private readonly foro = inject(ForoService);
+  private readonly usuarios = inject(UsuarioService);
   protected readonly auth = inject(AuthService);
 
   // Viene del parametro :id de la ruta
   readonly id = input.required<string>();
   protected readonly orden = signal<Orden>('recientes');
+  protected readonly cargado = signal(false);
+  protected readonly error = signal<string | null>(null);
 
   readonly categoria = computed(() => this.foro.categoria(Number(this.id())));
   readonly temas = computed<Tema[]>(() => {
@@ -34,6 +40,13 @@ export class CategoriaPage {
         return lista;
     }
   });
+
+  ngOnInit(): void {
+    forkJoin([this.foro.cargar(), this.usuarios.cargarUsuarios()]).subscribe({
+      next: () => this.cargado.set(true),
+      error: (error) => this.error.set(mensajeError(error)),
+    });
+  }
 
   cambiarOrden(valor: string): void {
     this.orden.set(valor as Orden);

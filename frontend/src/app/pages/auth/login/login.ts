@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ErrorCampo } from '../../../components/error-campo/error-campo';
 import { AuthService } from '../../../services/auth.service';
+import { mensajeError } from '../../../services/mensaje-error';
 import { noSoloEspaciosValidator } from '../../../validators/texto.validators';
 
 // Pagina de inicio de sesion
@@ -23,11 +24,12 @@ export class Login {
 
   protected readonly error = signal<string | null>(null);
   protected readonly verPassword = signal(false);
+  protected readonly enviando = signal(false);
 
   readonly cuentasDemo = [
-    { usuario: 'admin', password: 'Admin2026', rol: 'Administrador' },
-    { usuario: 'mod_camila', password: 'Moder2026', rol: 'Moderador' },
-    { usuario: 'juanito_dev', password: 'Usuario2026', rol: 'Usuario' },
+    { usuario: 'admin', clave: 'Admin2026', rol: 'Administrador' },
+    { usuario: 'mod_camila', clave: 'Moder2026', rol: 'Moderador' },
+    { usuario: 'juanito_dev', clave: 'Usuario2026', rol: 'Usuario' },
   ];
 
   readonly form = this.fb.nonNullable.group({
@@ -46,12 +48,16 @@ export class Login {
       return;
     }
     const { credencial, password } = this.form.getRawValue();
-    const resultado = this.auth.login(credencial, password);
-    if (!resultado.ok) {
-      this.error.set(resultado.mensaje);
-      return;
-    }
-    const destino = this.volver();
-    this.router.navigateByUrl(destino && destino.startsWith('/') ? destino : '/inicio');
+    this.enviando.set(true);
+    this.auth.login(credencial, password).subscribe({
+      next: () => {
+        const destino = this.volver();
+        void this.router.navigateByUrl(destino && destino.startsWith('/') ? destino : '/inicio');
+      },
+      error: (error) => {
+        this.enviando.set(false);
+        this.error.set(mensajeError(error));
+      },
+    });
   }
 }

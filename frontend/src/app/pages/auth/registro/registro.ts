@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ErrorCampo } from '../../../components/error-campo/error-campo';
 import { PasswordChecklist } from '../../../components/password-checklist/password-checklist';
+import { mensajeError } from '../../../services/mensaje-error';
 import { UsuarioService } from '../../../services/usuario.service';
 import {
   PASSWORD_MAX,
@@ -24,12 +25,13 @@ import {
   imports: [ReactiveFormsModule, RouterLink, ErrorCampo, PasswordChecklist],
   templateUrl: './registro.html',
 })
-export class Registro {
+export class Registro implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly usuarios = inject(UsuarioService);
   private readonly router = inject(Router);
 
   protected readonly verPassword = signal(false);
+  protected readonly error = signal<string | null>(null);
   protected readonly passwordMax = PASSWORD_MAX;
 
   readonly form = this.fb.nonNullable.group(
@@ -48,6 +50,11 @@ export class Registro {
   readonly mensajesUsuario = { pattern: 'Debe tener entre 4 y 20 caracteres: Letras, números o guion bajo (_).' };
   readonly mensajesEmail = { pattern: 'Ingresa un correo electrónico válido (ej. nombre@duocuc.cl).' };
 
+  ngOnInit(): void {
+    // La lista sirve para avisar antes de enviar si el usuario o el correo ya existen
+    this.usuarios.cargarUsuarios().subscribe({ error: (error) => this.error.set(mensajeError(error)) });
+  }
+
   get noCoinciden(): boolean {
     return this.form.hasError('passwordsNoCoinciden') && this.form.controls.confirmar.touched;
   }
@@ -58,7 +65,9 @@ export class Registro {
       return;
     }
     const { nombreCompleto, nombreUsuario, email, password } = this.form.getRawValue();
-    this.usuarios.registrar({ nombreCompleto, nombreUsuario, email, password });
-    this.router.navigate(['/login'], { queryParams: { registrado: 1 } });
+    this.usuarios.registrar({ nombreCompleto, nombreUsuario, email, password }).subscribe({
+      next: () => this.router.navigate(['/login'], { queryParams: { registrado: 1 } }),
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 }

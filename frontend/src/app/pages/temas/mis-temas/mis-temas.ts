@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Tema } from '../../../models/tema.model';
 import { AuthService } from '../../../services/auth.service';
 import { ForoService } from '../../../services/foro.service';
+import { mensajeError } from '../../../services/mensaje-error';
 
 // Temas publicados por el usuario logueado, desde aqui se editan o eliminan
 @Component({
@@ -17,6 +18,7 @@ export class MisTemas implements OnInit {
 
   readonly eliminado = input<string>();
   protected readonly mensaje = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
 
   readonly temas = computed(() => {
     const usuario = this.auth.usuarioActual();
@@ -26,6 +28,7 @@ export class MisTemas implements OnInit {
 
   ngOnInit(): void {
     if (this.eliminado()) this.mensaje.set('Tema eliminado correctamente.');
+    this.foro.cargar().subscribe({ error: (error) => this.error.set(mensajeError(error)) });
   }
 
   nombreCategoria(idCategoria: number): string {
@@ -34,8 +37,13 @@ export class MisTemas implements OnInit {
 
   eliminar(tema: Tema): void {
     if (confirm(`¿Seguro que quieres eliminar el tema "${tema.titulo}"? También se borrarán sus comentarios.`)) {
-      this.foro.eliminarTema(tema.idTema);
-      this.mensaje.set('Tema eliminado correctamente.');
+      this.foro.eliminarTema(tema.idTema).subscribe({
+        next: () => {
+          this.error.set(null);
+          this.mensaje.set('Tema eliminado correctamente.');
+        },
+        error: (error) => this.error.set(mensajeError(error)),
+      });
     }
   }
 }

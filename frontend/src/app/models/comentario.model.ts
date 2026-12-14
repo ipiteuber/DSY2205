@@ -9,3 +9,13 @@ export interface Comentario {
   fecha: Date;
   estado: EstadoContenido;
 }
+
+// Comentario tal como lo devuelve ms-foro
+export interface ComentarioApi {
+  id: number;
+  idTema: number;
+  idUsuario: number;
+  contenido: string;
+  fecha: string;
+  estado: EstadoContenido;
+}

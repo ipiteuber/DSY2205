@@ -46,7 +46,7 @@
                 <a routerLink="/recuperar-contrasena" class="small">¿Olvidaste tu contraseña?</a>
               </div>
 
-              <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="form.invalid">Ingresar</button>
+              <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="form.invalid || enviando()">{{ enviando() ? 'Ingresando...' : 'Ingresar' }}</button>
             </form>
 
             <p class="text-center mt-4 mb-0">
@@ -67,8 +67,8 @@
               <div class="list-group list-group-flush">
                 @for (cuenta of cuentasDemo; track cuenta.usuario) {
                   <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0"
-                    (click)="usarCuenta(cuenta.usuario, cuenta.password)">
-                    <span><strong>{{ cuenta.usuario }}</strong> <small class="text-body-secondary">/ {{ cuenta.password }}</small></span>
+                    (click)="usarCuenta(cuenta.usuario, cuenta.clave)">
+                    <span><strong>{{ cuenta.usuario }}</strong> <small class="text-body-secondary">/ {{ cuenta.clave }}</small></span>
                     <span class="badge text-bg-light">{{ cuenta.rol }}</span>
                   </button>
                 }

@@ -7,6 +7,13 @@ export interface Rol {
   descripcion: string;
 }
 
+// Rol tal como lo devuelve ms-usuarios
+export interface RolApi {
+  id: number;
+  nombre: NombreRol;
+  descripcion: string;
+}
+
 export const ETIQUETAS_ROL: Record<NombreRol, string> = {
   ADMIN: 'Administrador',
   MODERADOR: 'Moderador',

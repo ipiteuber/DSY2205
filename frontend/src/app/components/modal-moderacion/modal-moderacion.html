@@ -21,7 +21,7 @@
             <select id="idNorma" class="form-select" formControlName="idNorma"
               [class.is-invalid]="form.controls.idNorma.invalid && form.controls.idNorma.touched">
               <option value="" disabled>Selecciona una norma</option>
-              @for (norma of moderacion.normas; track norma.idNorma) {
+              @for (norma of moderacion.normas(); track norma.idNorma) {
                 <option [value]="norma.idNorma">{{ norma.titulo }}</option>
               }
             </select>
@@ -43,7 +43,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" (click)="cerrar.emit(null)">Cancelar</button>
         <button type="submit" class="btn" [class.btn-danger]="accion() === 'BANEAR'" [class.btn-success]="accion() === 'RESTAURAR'"
-          [disabled]="form.invalid">
+          [disabled]="form.invalid || enviando()">
           {{ accion() === 'BANEAR' ? 'Confirmar baneo' : 'Confirmar restauración' }}
         </button>
       </div>

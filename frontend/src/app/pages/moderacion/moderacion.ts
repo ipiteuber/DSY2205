@@ -1,11 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ModalModeracion } from '../../components/modal-moderacion/modal-moderacion';
 import { AccionModeracion, Moderacion, TipoContenido } from '../../models/moderacion.model';
 import { EstadoContenido } from '../../models/tema.model';
 import { AuthService } from '../../services/auth.service';
 import { ForoService } from '../../services/foro.service';
+import { mensajeError } from '../../services/mensaje-error';
 import { ModeracionService } from '../../services/moderacion.service';
 import { UsuarioService } from '../../services/usuario.service';
 
@@ -25,7 +27,7 @@ interface AccionPendiente {
   imports: [RouterLink, DatePipe, ModalModeracion],
   templateUrl: './moderacion.html',
 })
-export class ModeracionPage {
+export class ModeracionPage implements OnInit {
   private readonly usuarios = inject(UsuarioService);
   protected readonly auth = inject(AuthService);
   protected readonly foro = inject(ForoService);
@@ -34,6 +36,7 @@ export class ModeracionPage {
   protected readonly pestana = signal<Pestana>('temas');
   protected readonly filtro = signal<FiltroEstado>('TODOS');
   protected readonly mensaje = signal<string | null>(null);
+  protected readonly error = signal<string | null>(null);
   protected readonly pendiente = signal<AccionPendiente | null>(null);
 
   readonly pestanas: { id: Pestana; texto: string }[] = [
@@ -58,6 +61,16 @@ export class ModeracionPage {
       this.foro.temas().filter((t) => t.estado === 'BANEADO').length +
       this.foro.comentarios().filter((c) => c.estado === 'BANEADO').length,
   );
+
+  // Junta datos de los tres microservicios: Temas y comentarios, autores y normas con el historial
+  ngOnInit(): void {
+    forkJoin([
+      this.foro.cargar(),
+      this.usuarios.cargarUsuarios(),
+      this.moderacion.cargarNormas(),
+      this.moderacion.cargarHistorial(),
+    ]).subscribe({ error: (error) => this.error.set(mensajeError(error)) });
+  }
 
   cambiarPestana(pestana: Pestana): void {
     this.pestana.set(pestana);
