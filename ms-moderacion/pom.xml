@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.duoc</groupId>
 	<artifactId>ms-moderacion</artifactId>
-	<version>2.0.0</version>
+	<version>3.0.0</version>
 	<name>ms-moderacion</name>
 	<description>Microservicio Moderacion generado con arquetipo-microservicio</description>
 	<properties>
