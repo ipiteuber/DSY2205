@@ -1,26 +1,28 @@
-# Levanta los 3 microservicios y el frontend. La cadena de Oracle Cloud se lee del archivo .env
+# Levanta los 3 microservicios y el frontend. La cadena de Oracle Cloud y las URLs de las APIs se leen del archivo .env
 # Las imagenes se publican en Docker Hub (mtduoc17) y la maquina en la nube las descarga desde ahi
 services:
   ms-usuarios:
     build: ./ms-usuarios
-    image: mtduoc17/foroduoc-ms-usuarios:2.0.0
+    image: mtduoc17/foroduoc-ms-usuarios:4.0.0
     container_name: ms-usuarios
     ports:
       - "8081:8081"
     environment:
       DB_URL: ${DB_URL}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost,http://localhost:4200,http://*.direct.labs.play-with-docker.com,https://*.direct.labs.play-with-docker.com}
       JAVA_TOOL_OPTIONS: -Xmx320m
     restart: unless-stopped
 
   ms-foro:
     build: ./ms-foro
-    image: mtduoc17/foroduoc-ms-foro:2.0.0
+    image: mtduoc17/foroduoc-ms-foro:4.0.0
     container_name: ms-foro
     ports:
       - "8082:8082"
     environment:
       DB_URL: ${DB_URL}
       USUARIOS_URL: http://ms-usuarios:8081
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost,http://localhost:4200,http://*.direct.labs.play-with-docker.com,https://*.direct.labs.play-with-docker.com}
       JAVA_TOOL_OPTIONS: -Xmx320m
     depends_on:
       - ms-usuarios
@@ -28,7 +30,7 @@ services:
 
   ms-moderacion:
     build: ./ms-moderacion
-    image: mtduoc17/foroduoc-ms-moderacion:2.0.0
+    image: mtduoc17/foroduoc-ms-moderacion:4.0.0
     container_name: ms-moderacion
     ports:
       - "8083:8083"
@@ -36,6 +38,7 @@ services:
       DB_URL: ${DB_URL}
       USUARIOS_URL: http://ms-usuarios:8081
       FORO_URL: http://ms-foro:8082
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost,http://localhost:4200,http://*.direct.labs.play-with-docker.com,https://*.direct.labs.play-with-docker.com}
       JAVA_TOOL_OPTIONS: -Xmx320m
     depends_on:
       - ms-usuarios
@@ -44,8 +47,16 @@ services:
 
   frontend:
     build: ./frontend
-    image: mtduoc17/foroduoc-frontend:2.0.0
+    image: mtduoc17/foroduoc-frontend:4.0.0
     container_name: foro-frontend
     ports:
       - "80:80"
+    environment:
+      API_USUARIOS: ${API_USUARIOS:-http://localhost:8081/api}
+      API_FORO: ${API_FORO:-http://localhost:8082/api}
+      API_MODERACION: ${API_MODERACION:-http://localhost:8083/api}
+    depends_on:
+      - ms-usuarios
+      - ms-foro
+      - ms-moderacion
     restart: unless-stopped

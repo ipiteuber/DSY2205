@@ -5,7 +5,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-// Configuracion CORS para que el frontend en Angular pueda llamar a la API desde el navegador
+// CORS para que el frontend en Angular pueda llamar a la API desde el navegador.
+// Acepta patrones como http://*.direct.labs.play-with-docker.com para la nube de Docker
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
@@ -15,7 +16,7 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(origenes)
+                .allowedOriginPatterns(origenes)
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
     }
 }
