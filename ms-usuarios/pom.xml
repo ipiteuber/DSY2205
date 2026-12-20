@@ -10,11 +10,15 @@
 	</parent>
 	<groupId>com.duoc</groupId>
 	<artifactId>ms-usuarios</artifactId>
-	<version>3.0.0</version>
+	<version>4.0.0</version>
 	<name>ms-usuarios</name>
 	<description>Microservicio Usuario generado con arquetipo-microservicio</description>
 	<properties>
 		<java.version>17</java.version>
+		<!-- SonarQube local: analiza con el informe de JaCoCo (target/site/jacoco/jacoco.xml) -->
+		<sonar.projectKey>foroduoc-ms-usuarios</sonar.projectKey>
+		<sonar.projectName>ForoDuoc ms-usuarios</sonar.projectName>
+		<sonar.host.url>http://localhost:9000</sonar.host.url>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -68,6 +72,16 @@
 	</dependencies>
 
 	<build>
+		<pluginManagement>
+			<plugins>
+				<!-- Permite ejecutar mvn sonar:sonar sin escribir el nombre completo del plugin -->
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>5.9.0.7382</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -106,6 +120,26 @@
 								</path>
 							</annotationProcessorPaths>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.13</version>
+				<executions>
+					<execution>
+						<id>preparar-agente</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>informe</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
