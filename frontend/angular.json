@@ -75,7 +75,8 @@
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "codeCoverageExclude": [
-              "src/testing/**"
+              "src/testing/**",
+              "src/environments/**"
             ],
             "assets": [
               {
